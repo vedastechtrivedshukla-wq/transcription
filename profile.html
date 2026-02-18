@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Vedas Tech</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="/static/logo.png" class="logo">
+            <h1>👤 User Profile</h1>
+            <nav class="profile-nav">
+                <a href="/">Home</a>
+                <a href="/users/profile">Profile</a>
+                <a href="/auth/logout">Logout</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="profile-section">
+                <div class="profile-card">
+                    <h2>Personal Information</h2>
+                    <div class="profile-info">
+                        <div class="info-row">
+                            <span class="info-label">Full Name:</span>
+                            <span class="info-value">{{ user.full_name }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Username:</span>
+                            <span class="info-value">{{ user.username }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ user.email }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Mobile:</span>
+                            <span class="info-value">{{ user.mobile }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Country:</span>
+                            <span class="info-value">{{ user.country }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Company:</span>
+                            <span class="info-value">{{ user.company_name or 'N/A' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email Verified:</span>
+                            <span class="info-value">
+                                {% if user.is_verified %}
+                                    ✅ Yes
+                                {% else %}
+                                    ❌ No
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Member Since:</span>
+                            <span class="info-value">{{ user.created_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <h2>Subtitle History</h2>
+                    <div id="historyContainer">
+                        <p>Loading history...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Fetch subtitle history
+        fetch('/users/history', {
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('historyContainer');
+            if (data.length === 0) {
+                container.innerHTML = '<p>No subtitle history yet.</p>';
+                return;
+            }
+
+            let html = '<div class="history-list">';
+            data.forEach(item => {
+                html += `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <strong>${item.video_name}</strong>
+                            <span class="history-date">${new Date(item.created_at).toLocaleString()}</span>
+                        </div>
+                        <a href="${item.download_url}" class="download-link">Download</a>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        })
+        .catch(error => {
+            document.getElementById('historyContainer').innerHTML = '<p>Error loading history.</p>';
+        });
+    </script>
+</body>
+</html>
